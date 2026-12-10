@@ -35,12 +35,13 @@ export function resolveApiConfig(env: Record<string, string | undefined>): ApiCo
 			!url.search &&
 			!url.hash;
 
-		// Docker networking is permitted only for the explicitly declared
-		// private staging backend; never allow arbitrary HTTP origins in production.
-		const isApprovedVpsStagingApi =
-			env.VPS_ENV === 'staging' &&
+		// Match the private Docker alias to the declared VPS environment.
+		const vpsHostname =
+			env.VPS_ENV === 'production' ? 'cs-api-production' :
+			env.VPS_ENV === 'staging' ? 'cryptosharia_api_staging' : undefined;
+		const isApprovedVpsApi =
 			url.protocol === 'http:' &&
-			url.hostname === 'cryptosharia_api_staging' &&
+			url.hostname === vpsHostname &&
 			url.port === '3000' &&
 			url.pathname === '/' &&
 			!url.username &&
@@ -48,7 +49,7 @@ export function resolveApiConfig(env: Record<string, string | undefined>): ApiCo
 			!url.search &&
 			!url.hash;
 
-		if (isLoopback || isApprovedProductionApi || isApprovedVpsStagingApi) {
+		if (isLoopback || isApprovedProductionApi || isApprovedVpsApi) {
 			baseUrl = url.href.replace(/\/+$/, '');
 		}
 	} catch {

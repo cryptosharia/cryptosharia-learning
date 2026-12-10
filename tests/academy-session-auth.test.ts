@@ -362,3 +362,18 @@ test('access-only and rejected sessions are cleared without exposing tokens', as
 		globalThis.fetch = originalFetch;
 	}
 });
+
+test('VPS production accepts only the configured private API origin', () => {
+	const API_BASE_URL = 'http://cs-api-production:3000';
+	const valid = { API_BASE_URL, VPS_ENV: 'production', API_KEY: 'synthetic-key' };
+	assert.equal(resolveApiConfig(valid).baseUrl, API_BASE_URL);
+	for (const url of [
+		API_BASE_URL + '/other',
+		API_BASE_URL + '?q=1',
+		API_BASE_URL + '#fragment',
+		'http://cs-api-production:3001',
+		'http://cs-api-production.example.test:3000',
+		'http://user:pass@cs-api-production:3000'
+	]) assert.equal(resolveApiConfig({ ...valid, API_BASE_URL: url }).baseUrl, '');
+	assert.equal(resolveApiConfig({ ...valid, VPS_ENV: 'staging' }).baseUrl, '');
+});
