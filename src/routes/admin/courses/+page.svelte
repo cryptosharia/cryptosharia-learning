@@ -532,6 +532,9 @@
 
 			if (!res.ok) {
 				const err = await res.json();
+				if (res.status === 409 && err.error === 'GRANT_ALREADY_ACTIVE') {
+					throw new Error('Hak akses sudah ada untuk periode ini. Untuk memperpanjangnya, gunakan menu Hak Akses di Admin CryptoSharia.');
+				}
 				throw new Error(err.message || 'Gagal memberikan hak akses siswa');
 			}
 
@@ -1686,6 +1689,10 @@
 				<!-- Grant Form -->
 				<div class="space-y-4 rounded-xl border border-slate-800 bg-slate-900/60 p-6">
 					<h3 class="text-sm font-bold text-white">Alokasi Hak Akses Baru</h3>
+					<p class="text-xs text-slate-300">
+						Untuk memperpanjang hak akses yang masih aktif, gunakan menu Hak Akses di
+						<a href="https://admin.cryptosharia.id/academy/grants" class="text-emerald-400 underline">Admin CryptoSharia</a>.
+					</p>
 					<div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
 						<div>
 							<label for="grant-uid" class="mb-1 block text-xs font-semibold text-slate-300"

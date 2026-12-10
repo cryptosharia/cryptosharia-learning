@@ -180,6 +180,7 @@ export async function mockAcademyApi() {
 						id: uid,
 						email: `${uid}@example.test`,
 						name: uid,
+						hasPassword: true,
 						role: uid === 'admin' ? 'admin' : 'member',
 						status: 'active'
 					});
@@ -227,6 +228,11 @@ export async function mockAcademyApi() {
 				Object.assign(item, updates);
 				state.contentUpdates.push({ id, body: structuredClone(body) });
 				return reply(200, item);
+			}
+			if (path === '/academy/admin/grants' && req.method === 'POST') {
+				if (body.userId === '11111111-1111-4111-8111-111111111111')
+					return reply(409, { error: 'GRANT_ALREADY_ACTIVE', message: 'Akses sudah ada' });
+				return reply(201, { id: 'grant-created', ...body, state: 'active' });
 			}
 			if (path === '/academy/admin/grants')
 				return reply(200, [

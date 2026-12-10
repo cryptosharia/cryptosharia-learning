@@ -114,6 +114,11 @@ try {
 	const login = async (email, redirect = '', expectedPath = '/e-learning') => {
 		const query = redirect ? `?redirect=${encodeURIComponent(redirect)}` : '';
 		await page.goto(base + '/auth/login' + query);
+		await page.getByRole('button', { name: 'Dengan kode OTP' }).click();
+		if (!(await page.locator('#email').isVisible())) {
+			await page.waitForTimeout(500);
+			await page.getByRole('button', { name: 'Dengan kode OTP' }).click();
+		}
 		await page.locator('#email').fill(email);
 		await page.getByRole('button', { name: 'Kirim kode OTP' }).click();
 		await page.locator('#otpCode').fill(mock.state.mail.at(-1).code);
@@ -298,6 +303,16 @@ try {
 			await login('admin@example.test', '/admin/courses', '/admin/courses');
 			await page.getByRole('heading', { name: 'Ringkasan Academy' }).waitFor();
 			await page.getByText('Kesiapan publikasi', { exact: true }).waitFor();
+			await page.getByRole('button', { name: 'Hak Akses Siswa' }).click();
+			await page.locator('#grant-uid').fill('11111111-1111-4111-8111-111111111111');
+			await page.locator('#grant-scope').selectOption('scope-synthetic');
+			await page.getByRole('button', { name: '+ Berikan Hak Akses' }).click();
+			await page.getByText('Hak akses sudah ada untuk periode ini. Untuk memperpanjangnya, gunakan menu Hak Akses di Admin CryptoSharia.').waitFor();
+			assert.equal(await page.locator('#grant-uid').inputValue(), '11111111-1111-4111-8111-111111111111');
+			assert.equal(await page.getByRole('link', { name: 'Admin CryptoSharia' }).getAttribute('href'), 'https://admin.cryptosharia.id/academy/grants');
+			await page.locator('#grant-uid').fill('22222222-2222-4222-8222-222222222222');
+			await page.getByRole('button', { name: '+ Berikan Hak Akses' }).click();
+			await page.getByText('Hak akses lingkup "scope-synthetic" berhasil diberikan kepada siswa.').waitFor();
 			await page.setViewportSize({ width: 390, height: 844 });
 			const finalAdminTab = await page
 				.getByRole('button', { name: 'Hak Akses Siswa' })
