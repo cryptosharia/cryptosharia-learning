@@ -13,6 +13,8 @@
 	import AcademyCompletion from './AcademyCompletion.svelte';
 	import { createAcademyPlayer, type PlayerState } from '$lib/academyPlayer';
 	import { parseYouTubeUrl } from '$lib/youtube';
+	import { parseLessonMaterials } from '$lib/lessonMaterials';
+	import { premiumContactUrl } from '$lib/premiumContact';
 	import { userAuth, onAuthChange } from '$lib/auth.svelte';
 	import {
 		createApiAcademyPlayer,
@@ -42,7 +44,8 @@
 	const messages: Record<PlayerState['status'], string> = {
 		loading: 'Memuat akses…',
 		ready: 'Akses tersedia',
-		unauthorized: 'Akses ditolak. Masuk dan gunakan grant yang sesuai.',
+		unauthorized:
+			'Akses belum tersedia. Masuk dengan akun member premium untuk membuka materi ini.',
 		expired: 'Akses kedaluwarsa.',
 		revoked: 'Akses dicabut.',
 		unpublished: 'Materi belum diterbitkan atau tidak tersedia untuk akses ini.',
@@ -52,6 +55,7 @@
 	const video = $derived(
 		view.media ? parseYouTubeUrl(`https://youtu.be/${view.media.videoId}`) : null
 	);
+	const materials = $derived(parseLessonMaterials(view.media?.attachmentRefs ?? []));
 	function select(lesson: CatalogLesson) {
 		if (page.url.searchParams.get('lesson') === lesson.id) {
 			selected = lesson;
@@ -231,9 +235,6 @@
 							(item) => item.id === selected?.parentId
 						)?.title ?? selected.chapter}
 					</p>
-					{#if selected.description}<p class="mt-3 max-w-3xl leading-7 text-secondary">
-							{selected.description}
-						</p>{/if}
 				{/if}
 			</header>
 
@@ -258,6 +259,35 @@
 					{messages[view.status]}
 				</p>
 			</div>
+
+			{#if selected?.description}
+				<section class="academy-card mt-4 p-4 sm:p-5" aria-labelledby="lesson-summary">
+					<h2 id="lesson-summary" class="font-semibold text-white">Ringkasan materi</h2>
+					<p class="mt-2 leading-7 break-words whitespace-pre-line text-secondary">
+						{selected.description}
+					</p>
+				</section>
+			{/if}
+
+			{#if view.status === 'ready' && materials.length}
+				<section class="academy-card mt-4 p-4 sm:p-5" aria-labelledby="lesson-materials">
+					<h2 id="lesson-materials" class="font-semibold text-white">Materi PDF/PPT</h2>
+					<ul class="mt-2">
+						{#each materials as material, index (index)}
+							<li>
+								<!-- eslint-disable svelte/no-navigation-without-resolve -- external https link -->
+								<a
+									class="academy-link inline-flex min-h-11 items-center break-words"
+									href={material.url}
+									target="_blank"
+									rel="noopener noreferrer">{material.title} ↗</a
+								>
+								<!-- eslint-enable svelte/no-navigation-without-resolve -->
+							</li>
+						{/each}
+					</ul>
+				</section>
+			{/if}
 
 			{#if view.status === 'ready' && selected && uid}
 				<div class="mt-4">
@@ -294,6 +324,22 @@
 						>Periksa akses kembali</button
 					>
 				</div>
+				{#if ['unauthorized', 'expired', 'revoked'].includes(view.status)}
+					<div class="mt-4 rounded-xl border border-line bg-surface p-4">
+						<p class="text-sm text-secondary">
+							Ingin menjadi member premium atau sudah membayar? Hubungi admin dan sertakan email
+							akun Academy Anda.
+						</p>
+						<!-- eslint-disable svelte/no-navigation-without-resolve -- external https link -->
+						<a
+							class="academy-link mt-2 inline-flex min-h-11 items-center"
+							href={premiumContactUrl}
+							target="_blank"
+							rel="noopener noreferrer">Konfirmasi via WhatsApp ↗</a
+						>
+						<!-- eslint-enable svelte/no-navigation-without-resolve -->
+					</div>
+				{/if}
 			{/if}
 			<p class="mt-5 text-xs leading-5 text-muted">
 				Tautan YouTube unlisted bukan DRM. Jangan bagikan referensi media di luar ruang belajar.

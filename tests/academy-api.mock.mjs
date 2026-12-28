@@ -284,7 +284,10 @@ export async function mockAcademyApi() {
 							readingRefs: [],
 							slideRefs: [],
 							subtitleRefs: [],
-							attachmentRefs: []
+							attachmentRefs: [
+								'Slide sintetis | https://files.example.test/slide.pdf',
+								'Tidak aman | javascript:alert(1)'
+							]
 						}
 					})
 				: denial();

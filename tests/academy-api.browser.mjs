@@ -456,9 +456,23 @@ try {
 		await page.waitForFunction(() => window.__fakePlayers?.at(-1)?.seeked === 0);
 		await page.getByRole('button', { name: 'Tandai Selesai', exact: true }).waitFor();
 	});
+	await check('entitled lesson shows summary and safe material links below the video', async () => {
+		await page.getByRole('heading', { name: 'Ringkasan materi' }).waitFor();
+		const link = page.getByRole('link', { name: /Slide sintetis/ });
+		assert.equal(await link.getAttribute('href'), 'https://files.example.test/slide.pdf');
+		assert.equal(await page.getByText('Tidak aman').count(), 0);
+		assert.equal(await page.getByRole('link', { name: /Konfirmasi via WhatsApp/ }).count(), 0);
+		await captureResponsive('academy-lesson-materials-api-mock');
+	});
 	await check('expired and revoked grants clear private media', async () => {
 		mock.state.grant = 'expired';
 		await playerStatus('expired');
+		assert.equal(await page.getByRole('heading', { name: 'Materi PDF/PPT' }).count(), 0);
+		assert.match(
+			(await page.getByRole('link', { name: /Konfirmasi via WhatsApp/ }).getAttribute('href')) ?? '',
+			/^https:\/\/wa\.me\/6282186584279\?text=/
+		);
+		await captureResponsive('academy-lesson-expired-api-mock');
 		mock.state.grant = 'active';
 		await page.getByRole('button', { name: 'Periksa akses kembali' }).click();
 		await playerStatus('ready');

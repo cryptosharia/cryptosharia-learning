@@ -351,7 +351,7 @@
 																	>
 																</div>
 																{#if lesson.description}<p
-																		class="mt-2 text-sm leading-6 text-secondary"
+																		class="mt-2 line-clamp-2 text-sm leading-6 text-secondary"
 																	>
 																		{lesson.description}
 																	</p>{/if}
